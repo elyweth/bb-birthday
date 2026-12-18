@@ -343,7 +343,7 @@ init.title=()=>{let d=Math.ceil((new Date(C.birthday+"T00:00:00")-Date.now())/86
  tph=1;ttap=0;tbul=0;tlast=null;let b=$('#tstart');b.style.display='';b.classList.remove('ghost');$('#tsec').style.display='none';$('#tcnt').textContent='';thint();tplace()};
 function music(){snd();try{if(au.paused){let p=au.play();p&&p.catch&&p.catch(()=>{})}}catch(e){}}
 function tbtn(){if(cur!='title'||tph>2)return;music();
- if(tph==1){ttap++;beep(440+ttap*90,.12);if(ttap>=Math.max(1,C.startMoves)){tph=2;$('#tstart').classList.add('ghost');$('#tcnt').textContent="0/"+Math.max(1,C.bulbaTaps);thint();tplace()}else tplace()}
+ if(tph==1){ttap++;beep(440+ttap*90,.12);if(ttap>=Math.max(1,C.startMoves)){tph=2;$('#tstart').style.display='none';$('#tcnt').textContent="0/"+Math.max(1,C.bulbaTaps);thint()}else tplace()}
  else bulbaTap()}
 function bulbaTap(){if(cur!='title'||tph!=2)return;music();tbul++;let n=Math.max(1,C.bulbaTaps),s=$('#tspr');$('#tcnt').textContent=Math.min(tbul,n)+"/"+n;beep(330+tbul*90,.12);s.classList.remove('wig');void s.offsetWidth;s.classList.add('wig');
  if(tbul>=n){tph=3;$('#tstart').style.display='none';thint();[523,659,784,1047].forEach((f,i)=>beep(f,.15,i*.1,'triangle'));let d=$('#tsec');d.style.display='block';tw(d,C.secret)}}
