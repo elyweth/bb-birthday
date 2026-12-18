@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pokémon Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#1b1b2b;overflow:hidden;font-family:'Press Start 2P',monospace;touch-action:manipulation;overscroll-behavior:none}
+#stage{height:100dvh;display:flex;align-items:center;justify-content:center}
+#gbc{padding:16px;background:#5b3a9e;border-radius:12px 12px 48px 12px;box-shadow:inset 0 0 0 3px #3d2570}
+#game{position:relative;width:320px;height:460px;background:#f8f0d0;border:6px solid #1b1b2b;overflow:hidden;font-size:8px}
+@media(max-width:699px),(max-height:499px){#gbc{padding:0;border-radius:0;width:100vw;height:100dvh}#game{width:100%;height:100%;border:0;font-size:11px}}
+.sp,canvas{image-rendering:pixelated}.sp{-webkit-user-drag:none;pointer-events:none;width:64px;height:64px}.sp.b{width:96px;height:96px}.sp.hat{image-rendering:auto;object-fit:contain}
+.nm{display:inline-block;border:3px solid #000;background:#fff;padding:4px;font-size:.75em;min-width:56px;text-align:center}
+#bar{position:absolute;z-index:20;top:env(safe-area-inset-top,0px);left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);height:44px;display:flex;align-items:center;padding:0 4px;pointer-events:none}
+#bar .btn{pointer-events:auto;min-width:44px;text-align:center}#mute{margin-left:auto}
+.btn{font:inherit;color:#000;background:#fff;border:4px solid #000;min-height:44px;padding:4px 8px;cursor:pointer;text-align:left;box-shadow:inset -3px -3px #bbb}
+.btn:active,.btn.sel{background:#ffe27a}.btn:disabled,.btn:disabled:active{background:#bbb;color:#777;box-shadow:none;cursor:default}.btn.sel::before{content:"▶ "}
+.scr{position:absolute;display:none;flex-direction:column;gap:6px;padding:6px;inset:calc(44px + env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}.scr.on{display:flex}
+.dlg{flex:none;background:#fff;border:4px solid #000;outline:2px solid #888;outline-offset:-6px;padding:10px 14px;min-height:68px;line-height:1.7;position:relative;cursor:pointer}
+.arrow{position:absolute;right:8px;bottom:6px;font-style:normal;visibility:hidden;animation:bl 1s steps(2) infinite}.fin .arrow{visibility:visible}
+.blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.scene{position:relative;flex:1;min-height:90px;overflow:hidden;border:4px solid #000;background:#ffe9ef;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.a{position:absolute}
+.wall{top:0;left:0;right:0;height:42%;background:repeating-linear-gradient(90deg,#ffe9ef 0 16px,#ffd3df 16px 32px);border-bottom:4px solid #c04a6a}
+.floor{left:0;right:0;bottom:0;height:58%;background:conic-gradient(#f4a0b5 25%,#e87a96 0 50%,#f4a0b5 0 75%,#e87a96 0) 0 0/32px 32px}
+.pcb{right:6%;top:8%;width:42px;height:34px;background:#3b82f6;border:4px solid #000;color:#fff;display:flex;align-items:center;justify-content:center}
+.mch{left:5%;top:30%;width:52px;height:40px;background:#cfd8dc;border:4px solid #000;display:flex;gap:2px;align-items:center;justify-content:center}
+.mch i{width:10px;height:10px;border-radius:50%;background:#e03131;border:2px solid #000}
+.ch{left:42%;top:6%;z-index:1}.ctr{left:25%;right:4%;top:42%;height:20%;background:#b5703a;border:4px solid #000;z-index:2}.hsl{left:6%;bottom:3%;z-index:3}
+.menu{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px}.menu .btn:last-child:nth-child(odd){grid-column:span 2}
+.row{display:flex;gap:6px}.hm{display:flex;gap:6px;padding:8px;background:#cfd8dc;border:4px solid #000;justify-content:center}
+.ball{position:relative;display:block;width:27px;height:24px;--f:#777;--h:#aaa}.ball i{position:absolute;left:0;top:0;width:3px;height:3px;box-shadow:3px 0px 0 #000,6px 0px 0 #000,9px 0px 0 #000,15px 0px 0 #000,18px 0px 0 #000,21px 0px 0 #000,0px 3px 0 #000,3px 3px 0 var(--h),6px 3px 0 var(--f),9px 3px 0 var(--f),12px 3px 0 #000,15px 3px 0 var(--f),18px 3px 0 var(--f),21px 3px 0 var(--f),24px 3px 0 #000,0px 6px 0 #000,3px 6px 0 var(--f),6px 6px 0 var(--f),9px 6px 0 var(--f),12px 6px 0 var(--f),15px 6px 0 var(--f),18px 6px 0 var(--f),21px 6px 0 var(--f),24px 6px 0 #000,0px 9px 0 #000,3px 9px 0 var(--f),6px 9px 0 var(--f),9px 9px 0 var(--f),12px 9px 0 var(--f),15px 9px 0 var(--f),18px 9px 0 var(--f),21px 9px 0 var(--f),24px 9px 0 #000,3px 12px 0 #000,6px 12px 0 var(--f),9px 12px 0 var(--f),12px 12px 0 var(--f),15px 12px 0 var(--f),18px 12px 0 var(--f),21px 12px 0 #000,6px 15px 0 #000,9px 15px 0 var(--f),12px 15px 0 var(--f),15px 15px 0 var(--f),18px 15px 0 #000,9px 18px 0 #000,12px 18px 0 var(--f),15px 18px 0 #000,12px 21px 0 #000}.ball.lit{--f:#ff4d4d;--h:#fff;filter:drop-shadow(0 0 4px #ff8a8a)}
+.bub{min-height:1.2em;background:#fff;border:3px solid #000;padding:3px 6px;margin-bottom:4px}.bub:empty{visibility:hidden}
+.mon{width:130px;height:100px;background:#ccc;border:4px solid #000;padding:8px}.scrn{height:100%;background:#2b8a3e;color:#c0ffc0;display:flex;align-items:center;justify-content:center;text-align:center;animation:bl 1s steps(2) infinite}
+#title{background:linear-gradient(#8fd3ff,#d8f5c0);align-items:center;justify-content:flex-start;text-align:center;gap:10px;padding-top:12px}
+#thint{min-height:3.2em;line-height:1.6;color:#1b1b2b}#tspr{margin:auto 0}#tspr .sp{display:block}
+#tcnt{min-height:1.4em;font-size:1.2em;color:#e03131;text-shadow:2px 2px #000}
+#tstart{position:absolute;z-index:5;left:6px;top:6px;text-align:center;font-size:1.4em}.ghost{opacity:.55}
+.wig{animation:wig .4s}@keyframes wig{20%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}80%{transform:rotate(-8deg)}}
+.logo{font-size:1.7em;line-height:1.5;color:#e03131;text-shadow:3px 3px #000}.big{font-size:1.4em}
+#tsec{display:none;width:100%;position:absolute;bottom:6px;left:6px;right:6px;width:auto}
+#pc .scene{position:relative}.cry{position:absolute;left:6px;bottom:6px;width:64px;height:64px;display:none;z-index:2}.cry.on{display:block}
+.tear{position:absolute;top:30px;width:5px;height:7px;background:#4dabf7;box-shadow:inset -2px 0 #1c7ed6;opacity:0;animation:tr 1s steps(6) infinite}.t1{left:18px}.t2{left:40px;animation-delay:.5s}
+@keyframes tr{0%{transform:translateY(0);opacity:1}100%{transform:translateY(26px);opacity:0}}
+#qs{background:linear-gradient(#bfe6ff 60%,#9ad86b 60%);display:block}
+.pn{left:4%;top:6%;background:#fff;border:3px solid #000;padding:4px;width:55%}.hpb{height:8px;border:2px solid #000;background:#ddd;margin-top:4px}.hpb i{display:block;height:100%;width:100%;background:#3c3;transition:width .6s}
+.qe{right:8%;top:8%}.qp{left:8%;bottom:4%}
+#mart{background:#e6f0ff}#packv,#cardv{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;display:flex}#cardv{display:none}
+.tag{background:#fff;border:3px dashed #e03131;padding:4px 8px;transform:rotate(-3deg)}
+.pack{position:relative;width:130px;height:190px;border:4px solid #000;background:repeating-linear-gradient(135deg,#ffd43b 0 10px,#fab005 10px 20px);touch-action:none;cursor:grab;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+.flap{position:absolute;top:-4px;left:-4px;right:-4px;height:30px;background:#e03131;border:4px solid #000;clip-path:polygon(0 0,100% 0,100% 70%,90% 100%,80% 70%,70% 100%,60% 70%,50% 100%,40% 70%,30% 100%,20% 70%,10% 100%,0 70%);transition:.5s}
+.torn .flap{transform:translate(40px,-60px) rotate(25deg);opacity:0}
+.flip{width:158px;height:218px;perspective:600px;cursor:pointer}.in{position:relative;width:100%;height:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .5s}.f .in{transform:rotateY(180deg)}
+.bk,.card{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid #000}
+.bk{background:repeating-linear-gradient(45deg,#3b5bdb 0 8px,#2f4ac0 8px 16px);display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px}
+.card{transform:rotateY(180deg);padding:5px;display:flex;flex-direction:column;gap:4px;font-size:.8em;overflow:hidden}
+.ch{display:flex;justify-content:space-between;gap:4px;background:#fff;border:2px solid #000;padding:3px}.ca{flex:1;background:#fff8;border:3px solid #000;display:flex;align-items:center;justify-content:center}
+.ca .sp{width:64px;height:64px}.ty{font-size:.7em;text-align:right}.cl{background:#fff;border:2px solid #000;padding:3px;font-size:.75em;line-height:1.5;min-height:38px}.cs{text-align:center}
+.holo::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.7) 40%,rgba(255,120,255,.4) 50%,rgba(120,255,255,.5) 60%,transparent 80%);background-size:250% 250%;animation:sh 2s linear infinite}
+@keyframes sh{to{background-position:100% 100%}}.r-ultra{border-color:gold;box-shadow:0 0 12px gold}
+#binder{position:absolute;inset:0;background:#e6f0ff;display:none;flex-direction:column;gap:6px;padding:6px;z-index:5}
+.bg{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;align-content:start}
+.bt{border:3px solid #000;min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.6em;text-align:center;color:#000}.bt .sp{width:40px;height:40px}
+#kcv{width:100%;flex:none;background:#bfe6ff;border:4px solid #000}.cft{position:absolute;top:-10px;width:6px;height:6px;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(700px) rotate(720deg)}}
+#psy{position:absolute;z-index:18;bottom:calc(6px + env(safe-area-inset-bottom,0px));left:-60px;width:48px;height:48px;display:none;cursor:pointer;animation:wd .5s steps(2) infinite}
+#psy .sp{width:48px;height:48px;pointer-events:none}#psyb{position:absolute;bottom:100%;left:0;white-space:nowrap;background:#fff;border:3px solid #000;padding:3px}#psyb:empty{display:none}
+@keyframes wd{50%{margin-bottom:5px}}.shake{animation:shk .15s 6}@keyframes shk{25%{transform:translate(6px,3px)}75%{transform:translate(-6px,-3px)}}
+#load{position:absolute;inset:0;z-index:10;background:#111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+.lb{width:80%;height:16px;border:4px solid #fff}#lbar{height:100%;width:0;background:#3c3;transition:width 1s linear}
+</style></head><body>
+<div id="stage"><div id="gbc"><div id="game">
+<div id="bar"><button class="btn" id="back">◀ BACK</button><button class="btn" id="mute">SND:ON</button></div>
+<section id="title" class="scr on"><div class="logo" id="tl"></div><div id="thint"></div><div id="tcd"></div><div id="tspr"></div><div id="tcnt"></div><button class="btn big" id="tstart">START</button><div class="dlg" id="tsec"></div></section>
+<section id="hub" class="scr"><div class="scene" id="hs"></div><div class="dlg" id="hubd"></div><div class="menu" id="hm"></div></section>
+<section id="heal" class="scr"><div class="scene" id="hl"></div><div class="dlg" id="healdlg"></div></section>
+<section id="pc" class="scr"><div class="scene" style="flex:none;height:130px"><div class="mon"><div class="scrn">MAIL<br>★</div></div><div class="cry" id="cry"><i class="tear t1"></i><i class="tear t2"></i></div></div><div class="dlg" id="pcd" style="flex:1"></div></section>
+<section id="quiz" class="scr"><div class="scene" id="qs"></div><div class="dlg" id="qd"></div><div class="menu" id="qm"></div></section>
+<section id="mart" class="scr"><div id="packv"><div class="tag" id="ptag"></div><div class="pack" id="pack"></div><div id="phint"></div><button class="btn" id="bbtn">BINDER</button></div>
+<div id="cardv"><div id="cstage"></div><div id="cc"></div><div id="chint"></div><div id="aft" style="display:none;gap:6px;flex-wrap:wrap;justify-content:center"></div></div><div id="binder"></div></section>
+<section id="cake" class="scr"><canvas id="kcv" width="160" height="110"></canvas><div class="dlg" id="kd" style="flex:1"></div><div id="kh" style="text-align:center"></div><button class="btn" id="kb" style="text-align:center;min-height:56px">BLOW! (tap)</button></section>
+<div id="psy"><div id="psyb"></div></div>
+<div id="load"><div id="lt"></div><div class="lb"><div id="lbar"></div></div><div id="lp">0%</div></div>
+</div></div></div>
+<audio id="bgm" src="music.mp3" loop preload="auto" playsinline></audio>
+<script>
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║  CONFIG  -  ALL YOUR PERSONAL TEXT LIVES IN THIS BOX         ║
+   ║  RULES: keep every "quote mark" and every comma , at the end ║
+   ║  of lines. Apostrophes (') are fine inside "double quotes".  ║
+   ║  A double quote inside text must be written \" . For text on ║
+   ║  many lines use `backticks` instead of "quotes".             ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+const CONFIG = {
+ // ✏️ EDIT: birthday date, format YYYY-MM-DD (keep the quotes)
+ birthday: "2026-12-19",
+ // ✏️ EDIT: title screen name
+ title: "Brian's Pokémon Center",
+ // ✏️ EDIT: countdown text. Keep {n} - it becomes the number of days
+ countdown: "{n} DAYS UNTIL BRIAN'S BIRTHDAY",
+ // ✏️ EDIT: shown on/after the birthday
+ birthdayBanner: "HAPPY BIRTHDAY BRIAN!",
+ // ✏️ EDIT: fake loading text
+ loadText: "Slowpoke is loading...",
+ // ✏️ EDIT: how many START-button taps it takes before the button runs away and jumps onto Bulbasaur
+ // (4 = it dodges 3 times, then jumps onto Bulbasaur on the 4th tap)
+ startMoves: 4,
+ // ✏️ EDIT: how many times Brian must tap Bulbasaur to catch him
+ bulbaTaps: 5,
+ // ✏️ EDIT: hint line under the title, one per step: 1st = dodge the button, 2nd = tap Bulbasaur.
+ // {n} turns into the bulbaTaps number. Keep the quotes and the commas.
+ startHints: [
+  "Catch the START button!",
+  "Now tap Bulbasaur {n} times!"
+ ],
+ // ✏️ EDIT: picture used for Slowpoke on every screen. Keep this file in the SAME folder as index.html.
+ // If the file is missing, the normal pixel Slowpoke is shown instead.
+ slowpokeImage: "slowpoke_with_hat.png",
+ // ✏️ EDIT: secret message (shown after Brian catches Bulbasaur on the title screen)
+ secret: "Aerin thinks Brian is the best Trainer in the whole world. (Psyduck agrees. Slowpoke is still thinking.)",
+ // ✏️ EDIT: what Chansey says at the hub, one string per page (tap to continue)
+ hubLines: [
+  "Welcome to the Pokémon Center, Brian! We hear that it's your birthday!",
+  "Your psyduck is not with you this year, and so she's asked me to be with you",
+  "...Oh dear. Psyduck has a headache. Again. Honestly, that's his normal state.",
+  "Birthday slowpoke, what would you like to do?",
+ ],
+ // ✏️ EDIT: shown when Slowpoke answers a hub tap late
+ slowLate: "Slowpoke heard you... He's thinking about it... Hold on...",
+ // ✏️ EDIT: HEAL screen texts
+ healIntro: "Okay, I'll take your Pokémon for a moment.",
+ healDone: "Thank you for waiting! You're not filled with Aerin's love!",
+ // ✏️ EDIT: birthday greeting after healing
+ greeting: "Happy Birthday, Brian! Love, Aerin (aka Psyduck).",
+ // ✏️ EDIT: Slowpoke's late reaction (appears about 3 seconds later)
+ slowGag: "...huh? (SLOO)",
+ // ✏️ EDIT: PC screen
+ mailIntro: "You've got mail from Aerin!",
+ mailEnd: "(End of mail. Press BACK to return.)",
+ // ✏️ EDIT: the crying Pokémon shown next to the mail on the FIRST page only (the sorry page).
+ // id = Pokédex number. 175 = Togepi, 816 = Sobble (Sobble works through the fallback sprite). name = its name.
+ mailCry: {id:175, name:"Togepi"},
+ // ✏️ EDIT: your letter. One string per page. Keep commas between pages.
+ letter: [
+  `Happy Birthday my love! I'm sorry I can't be with you this year on your special day.
+I know you've already had your gift this year but I can't just let your day pass like that!`,
+  "This is a mini game that I made for you (with the help of AI of course)! I know you always like this type of retro Pokémon game. TA-DA one mini game that belongs to you and me ",
+  "Take some time to go through them. I've edited as much as I can to make you enjoy. Enjoy the game. Love you"
+ ],
+ // ✏️ EDIT: quiz texts
+ battleIntro: "Aerin wants to battle! COME FIGHT ME! LAI ",
+ opName: "AERIN",
+ superEffective: "It's super effective!",
+ retryLabel: "TRY AGAIN",
+ // ✏️ EDIT: message shown after EVERY correct answer (it comes right after "It's super effective!")
+ rightMsg: "",
+ // ✏️ EDIT: message shown after the LAST question is answered correctly (then the TRY AGAIN button appears)
+ quizDone: "You did it! Every answer is right. Psyduck's headache is gone and even Slowpoke noticed. I love you, Brian! Love, Aerin",
+ // ✏️ EDIT: quiz questions. Each question has:
+ //   q  = the question
+ //   a  = the 4 answers. Each answer is a pair: ["answer text", "message shown if Brian picks it"]
+ //   ok = which answer is correct (0 = first, 1 = second, 2 = third, 3 = fourth)
+ // Brian can only move on by picking the correct answer. Wrong answers show their own message and
+ // switch off. If a wrong answer's message is empty "" it shows "Nope! Try again."
+ // The correct answer's message stays "" because rightMsg (above) is used for it.
+ // Example of one answer: ["Bakery","Nope, we did not meet at a bakery!"]
+ // Keep the quotation marks, the commas, and the [ ] brackets.
+ quiz: [
+  // SAMPLE - replace with your own
+  {q:"Where did we first talk?",
+   a:[
+    ["Online",""],
+    ["Bakery","Nope! Who did you talk to???"],
+    ["Train Station","We first met in the train station!"],
+    ["Pokémon Center","Nope! Did you mistake me for a Pokémon???"]
+   ],
+   ok:0},
+
+  // SAMPLE - replace with your own
+  {q:"What is your favourite food?",
+   a:[
+    ["Rojak","You love Rojak no?"],
+    ["Fish and Chip","Not friday, no PHESSH AND CHEEEP."],
+    ["Ayam Goreng",""],
+    ["Oriental Kopi Nasi Lemak","I think you meant Village Park"]
+   ],
+   ok:2},
+
+  // SAMPLE - replace with your own
+  {q:"Which Pokémon am I?",
+   a:[
+    ["Slowpoke","That's you"],
+    ["Aipom",""],
+    ["Psyduck","I don't want to be a duck."],
+    ["Bidoof","I do have a photo of me being Bidoof"]
+   ],
+   ok:1},
+
+  // SAMPLE - replace with your own
+  {q:"What do I do when you're right and I'm wrong",
+   a:[
+    ["All",""],
+    ["SMILE BRIGHTLY","You know the dog meme?"],
+    ["Deny","I don't deny? I'm right!"],
+    ["Laugh it off","HA HA HA"]
+   ],
+   ok:0},
+
+  // SAMPLE - replace with your own
+  {q:"What's Brian's favourite Pokémon?",
+   a:[
+    ["Bulbasaur","ME OVER BULBASAUR????"],
+    ["Aipom","I know I'm Aipom but..."],
+    ["Aerin",""],
+    ["Charizard","You're not a basic kid, aren't you?"]
+   ],
+   ok:2},
+
+  // SAMPLE - replace with your own
+  {q:"SAMPLE - Who falls asleep first?",
+   a:[
+    ["Brian",""],
+    ["Aerin","Not me, I have to wait until you sleep to take photo of you"],
+    ["Both","Both of us SUAY CHIAO OH!"],
+    ["Neither","No need to SUAY CHIAOOOOO AH?"]
+   ],
+   ok:0},
+
+  // SAMPLE - replace with your own
+  {q:"What do we call ourselves?",
+   a:[
+    ["Ashe and Tahm Kench","Favourite BOT Lane duo, no quarrel pls"],
+    ["All",""],
+    ["Lulu and Lumei","LULU~"],
+    ["Slowpoke & Psyduck","PSYYYYYY"]
+   ],
+   ok:1},
+  // SAMPLE - replace with your own
+  {q:"How much do I miss you?",
+   a:[
+    ["A bit","Okay la? Think of me like that la!"],
+    ["A lot","Is that how much you miss me?"],
+    ["So much","I don't think that's enough....."],
+    ["Infinite",""]
+   ],
+   ok:3}
+ ],
+ // ✏️ EDIT: CAKE screen
+ candles: 3,                 // number of candles (1 to 9 looks best)
+ lockCake: false,            // true = locked until the birthday, false = always open
+ lockMsg: "The cake isn't ready yet! Come back on 19 December 2026!",
+ cakeIntro: "Make a wish, then blow into the mic! (Or tap BLOW, or tap a candle.)",
+ micFail: "Mic not available - tap BLOW or tap a candle!",
+ micTry: "Mic listening... blow!",
+ relightMsg: "Hehe... that candle relit itself. Sneaky!",
+ wish: "Happy Birthday Brian! May your year be full of shiny Pokémon, naps, and me. Love, Aerin",
+ // ✏️ EDIT: Psyduck waddle text
+ psyText: "PSY-DUCK?!",
+ // ✏️ EDIT: MART texts
+ packName: "BULBA PACK", priceTag: "PRICE: 9999 SLOWPOKE TAILS (FREE!)",
+ // ✏️ EDIT: card rarity odds in percent (should add up to 100)
+ odds: {common:60, uncommon:25, rare:12, ultra:3},
+ bulbaChance: 0.15,          // chance of a Bulbasaur holo per pack after pack 1 (0.15 = 15%)
+ duoPack: 3, duoChance: 0.05, // duo card guaranteed in this pack number, then this chance
+ duo: {name:"Slowpoke & Psyduck", type:"Psychic", hp:999, flavour:"Two heads, zero plans. Best duo."},
+ // ✏️ EDIT: card pool. Format: [Pokédex number, "Name", "Type", HP, "funny line"]. Keep at least 30, mind the commas.
+ pool: [
+  [1,"Bulbasaur","Grass",45,"Brian's favourite. IT'S MAAAA BOIIIII."],
+  [852,"Clobbopus","Fighting",70,"The plushie that Aerin almost not being able to get for Brian"],
+  [7,"Squirtle","Water",44,"Sunglasses on to hide the tears."],
+  [25,"Pikachu","Electric",35,"Charges phones. Cannot afford rent."],
+  [577,"Solosis","Psychic",300,"ooooo the value of the AR has dropped"],
+  [559,"Scraggy","Dark",70,"When Brian wears Aerin's trousers"],
+  [54,"Psyduck","Water",50,"Aerin on a Monday."],
+  [79,"Slowpoke","Water",90,"Will react to this card next Tuesday."],
+  [94,"Gengar","Ghost",60,"Steals your blanket. Then your soul. Why is he not your boy anymore?"],
+  [129,"Magikarp","Water",20,"We haven't found the Magikarp snacks"],
+  [382,"Kyogre","Water",999,"KR will love this card bcs of the HP."],
+  [132,"Ditto","Normal",48,"Is this card real? Nobody knows. METAMONG"],
+  [330,"Flygon","Dragon",57,"One of your favourites too!"],
+  [287,"Slakoth","Normal",160,"I found YW here I guess..."],
+  [190,"Aipom","Normal",201,"It's Aerin."],
+  [151,"Mew","Psychic",100,"Test me on this Pokédex number."],
+  [98,"Krabby","Water",80,"COOKIE COOKIE"],
+  [96,"Drowzee","Psychic",69,"HAM SAP LOU"],
+  [104,"Cubone","Ground",50,"Cute but sad Pokémon :("],
+  [74,"Geodude","Ground",90,"My muscles are built for hanging your clothes"],
+  [175,"Togepi","Fairy",40,"A walking egg. Eggs-cellent. Brian's favourite egg"],
+  [152,"Chikorita","Grass",45,"Please get me the flying Chikorita Plush"],
+  [158,"Totodile","Water",50,"He always tell me this small boy is quite cute."],
+  [501,"Oshawott","Water",65,"OSHAWOTT OSHAWOTT OSHAWOTT"],
+  [143,"Snorlax","Normal",130,"KR: This is my papa"],
+  [255,"Torchic","Fire",45,"My company's Mascot"],
+  [393,"Piplup","Water",50,"Aerin's low key favourite Pokémon"],
+  [252,"Treecko","Grass",40,"His name is made up from Tree and Gecko"],
+  [384,"Rayquaza","Dragon",999,"KR's Favourite!."],
+  [939,"Bellibolt","Electric",67,"The yellow dots are his eyes! (I didn't know he's Gen 9)"]
+ ]
+};
+/* ═══════════ END OF CONFIG - you do not need to touch anything below ═══════════ */
+
+const C=CONFIG,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,c,h)=>{let e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const esc=s=>String(s).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
+const U1="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iii/firered-leafgreen/",U2="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";
+function spr(id,name,cls){let i=new Image(),s=0,hat=id==79&&C.slowpokeImage;i.className='sp '+(cls||'')+(hat?' hat':'');i.alt=name;i.draggable=false;
+ i.onerror=()=>{if(hat){hat=0;i.classList.remove('hat');i.src=U1+id+'.png';return}if(!s++)i.src=U2+id+'.png';else{let d=el('div','nm');d.textContent=name;i.replaceWith(d)}};i.src=hat?C.slowpokeImage:U1+id+'.png';return i}
+const init={};let cur='title',T=[],ov=null,stream,mctx,AC,M,muted=false;const au=$('#bgm');
+/* sound */
+function snd(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();M=AC.createGain();M.gain.value=muted?0:1;M.connect(AC.destination)}catch(e){AC=null}}if(AC&&AC.state!='running')try{AC.resume()}catch(e){}}
+['pointerdown','click','touchend'].forEach(n=>document.addEventListener(n,snd,true));
+function beep(f,d,t,ty,v){if(!AC)return;try{let o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+(t||0);o.type=ty||'square';o.frequency.value=f;g.gain.setValueAtTime(v||.1,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(M);o.start(s);o.stop(s+d+.02)}catch(e){}}
+$('#mute').onclick=e=>{muted=!muted;au.muted=muted;if(M)M.gain.value=muted?0:1;e.target.textContent=muted?'SND:OFF':'SND:ON'};
+/* text */
+const tm=(f,ms)=>{let t=setTimeout(f,ms);T.push(t);return t};
+function fin(b){clearInterval(b._t);b._x.textContent=b._s;b.classList.add('fin');b._f=1}
+function tw(b,txt,cb){b._x=b.querySelector('.tx');clearInterval(b._t);b.classList.remove('fin');b._f=0;b._s=txt;let i=0;b._t=setInterval(()=>{b._x.textContent=txt.slice(0,++i);if(i%3==1)beep(880,.03,0,'square',.03);if(i>=txt.length)fin(b)},30);T.push(b._t)}
+function tap(b,fn){b.onclick=()=>{if(!b._f)fin(b);else fn()}}
+function pages(b,arr,end,on){let i=0;const nx=()=>{if(i<arr.length){on&&on(i);tw(b,arr[i++])}else{b.onclick=null;end&&end()}};tap(b,nx);nx()}
+/* nav */
+function show(n){T.forEach(clearTimeout);T=[];stopCake();if(ov){ov.style.display='none';ov=null}cur=n;$$('.scr').forEach(s=>s.classList.toggle('on',s.id==n));$('#back').style.display=n=='title'?'none':'';init[n]&&init[n]()}
+$('#back').onclick=()=>{if(cur=='title')return;if(ov){ov.style.display='none';ov=null}else show(cur=='hub'?'title':'hub')};
+addEventListener('keydown',e=>{if(e.key=='Escape')$('#back').click();if(e.key=='Enter'&&cur=='title'){e.preventDefault();if(!e.repeat)tph==3?$('#tsec').click():tbtn()}});
+function fit(){let k=Math.max(1,Math.floor(Math.min(innerWidth/352,innerHeight/492))),ph=matchMedia('(max-width:699px),(max-height:499px)').matches;$('#gbc').style.transform=ph?'none':'scale('+k+')'}
+addEventListener('resize',fit);fit();
+/* storage */
+let S={own:{},packs:0};try{let x=JSON.parse(localStorage.getItem('pcSave')||'null');if(x&&x.own)S=x}catch(e){}
+function save(){try{localStorage.setItem('pcSave',JSON.stringify(S))}catch(e){}}
+/* title: 1 = dodge the button, 2 = catch Bulbasaur, 3 = secret message */
+let tph=1,ttap=0,tbul=0,tlast=null;
+function thint(){$('#thint').textContent=((C.startHints||[])[tph-1]||'').replace('{n}',C.bulbaTaps)}
+function tgeo(){let t=$('#title'),b=$('#tstart'),m=6;return{W:t.clientWidth,H:t.clientHeight,w:b.offsetWidth,h:b.offsetHeight,m,o:[$('#tl'),$('#thint'),$('#tcd')].map(e=>[e.offsetLeft-m,e.offsetTop-m,e.offsetLeft+e.offsetWidth+m,e.offsetTop+e.offsetHeight+m])}}
+function tok(g,x,y){return !(x<g.m||y<g.m||x+g.w>g.W-g.m||y+g.h>g.H-g.m)&&g.o.every(r=>x+g.w<=r[0]||x>=r[2]||y+g.h<=r[1]||y>=r[3])}
+function tput(x,y){let b=$('#tstart');b.style.left=x+'px';b.style.top=y+'px';tlast=[x,y]}
+function tplace(keep){let g=tgeo(),x,y;if(!g.W)return;
+ if(tph>1){let s=$('#tspr');x=s.offsetLeft+(s.offsetWidth-g.w)/2;y=s.offsetTop+(s.offsetHeight-g.h)/2;tput(Math.max(g.m,Math.min(x,g.W-g.m-g.w)),Math.max(g.m,Math.min(y,g.H-g.m-g.h)));return}
+ if(keep&&tlast&&tok(g,tlast[0],tlast[1])){tput(tlast[0],tlast[1]);return}
+ for(let i=0;i<80;i++){x=g.m+Math.random()*Math.max(0,g.W-2*g.m-g.w);y=g.m+Math.random()*Math.max(0,g.H-2*g.m-g.h);
+  if(tok(g,x,y)&&(!tlast||i>=50||Math.hypot(x-tlast[0],y-tlast[1])>70)){tput(x,y);return}}
+ tput(Math.max(g.m,(g.W-g.w)/2),Math.max(g.m,g.H-g.m-g.h))}
+init.title=()=>{let d=Math.ceil((new Date(C.birthday+"T00:00:00")-Date.now())/864e5);$('#tcd').textContent=d>0?C.countdown.replace('{n}',d):C.birthdayBanner;
+ tph=1;ttap=0;tbul=0;tlast=null;let b=$('#tstart');b.style.display='';b.classList.remove('ghost');$('#tsec').style.display='none';$('#tcnt').textContent='';thint();tplace()};
+function music(){snd();try{if(au.paused){let p=au.play();p&&p.catch&&p.catch(()=>{})}}catch(e){}}
+function tbtn(){if(cur!='title'||tph>2)return;music();
+ if(tph==1){ttap++;beep(440+ttap*90,.12);if(ttap>=Math.max(1,C.startMoves)){tph=2;$('#tstart').classList.add('ghost');$('#tcnt').textContent="0/"+Math.max(1,C.bulbaTaps);thint();tplace()}else tplace()}
+ else bulbaTap()}
+function bulbaTap(){if(cur!='title'||tph!=2)return;music();tbul++;let n=Math.max(1,C.bulbaTaps),s=$('#tspr');$('#tcnt').textContent=Math.min(tbul,n)+"/"+n;beep(330+tbul*90,.12);s.classList.remove('wig');void s.offsetWidth;s.classList.add('wig');
+ if(tbul>=n){tph=3;$('#tstart').style.display='none';thint();[523,659,784,1047].forEach((f,i)=>beep(f,.15,i*.1,'triangle'));let d=$('#tsec');d.style.display='block';tw(d,C.secret)}}
+function go(){snd();beep(523,.1);beep(784,.2,.1);show('hub')}
+addEventListener('resize',()=>{if(cur=='title'&&tph<3)tplace(1)});
+/* hub */
+const MENU=[["HEAL","heal"],["PC","pc"],["QUIZ","quiz"],["MART","mart"],["CAKE","cake"]];let busy=0;
+const setSel=x=>$$('#hm .btn').forEach((b,i)=>b.classList.toggle('sel',i==x));
+function pick(i){if(busy)return;setSel(i);let n=MENU[i][1],b=$('#hubd');b.onclick=null;if(Math.random()<.3){busy=1;tw(b,C.slowLate);tm(()=>show(n),2500)}else show(n)}
+init.hub=()=>{busy=0;pages($('#hubd'),C.hubLines)};
+/* heal */
+init.heal=()=>{let d=$('#healdlg'),bs=$$('#hmach .ball'),t0=1200+6*450+300;bs.forEach(b=>b.classList.remove('lit'));$('#hbub').textContent='';d.onclick=null;tw(d,C.healIntro);
+ bs.forEach((b,i)=>tm(()=>{b.classList.add('lit');beep([523,659,784,1047,784,1047][i],.25,0,'square',.1)},1200+i*450));
+ tm(()=>{[1047,1319,1568].forEach((f,i)=>beep(f,.4,i*.12,'triangle',.1));tw(d,C.healDone+" "+C.greeting)},t0);
+ tm(()=>{$('#hbub').textContent=C.slowGag},t0+3000)};
+/* pc */
+const crying=on=>$('#cry').classList.toggle('on',!!on);
+init.pc=()=>{let d=$('#pcd');crying(0);tw(d,C.mailIntro);tap(d,()=>pages(d,C.letter,()=>{crying(0);tw(d,C.mailEnd)},i=>crying(i==0)))};
+/* quiz */
+let qi,hp;const Q=C.quiz,pr=a=>Array.isArray(a)?a:[a,""];
+function setHp(){let b=$('#qhp');b.style.width=hp+'%';b.style.background=hp>50?'#3c3':hp>20?'#fc0':'#e33'}
+init.quiz=()=>{qi=0;hp=100;setHp();$('#qm').innerHTML='';let d=$('#qd');tw(d,C.battleIntro);tap(d,ask)};
+function ask(){let q=Q[qi],d=$('#qd'),m=$('#qm');d.onclick=null;tw(d,q.q);m.innerHTML='';q.a.forEach((a,i)=>{let b=el('button','btn');b.textContent=pr(a)[0];b.onclick=()=>ans(i,b);m.append(b)})}
+function ans(i,b){let q=Q[qi],d=$('#qd');
+ if(i==q.ok){$('#qm').innerHTML='';hp=Math.max(0,hp-100/Q.length);setHp();beep(880,.1);beep(1175,.2,.1);tw(d,C.superEffective+" "+C.rightMsg);tap(d,()=>{qi++;qi<Q.length?ask():done()})}
+ else{beep(200,.3,0,'sawtooth');b.disabled=true;tw(d,pr(q.a[i])[1]||"Nope! Try again.");tap(d,()=>{d.onclick=null;tw(d,q.q)})}}
+function done(){let d=$('#qd'),m=$('#qm'),b=el('button','btn');d.onclick=null;tw(d,C.quizDone);b.textContent=C.retryLabel;b.onclick=init.quiz;m.innerHTML='';m.append(b)}
+/* mart */
+const PL=C.pool.map(a=>({id:a[0],name:a[1],type:a[2],hp:a[3],fl:a[4]})),DUO={duo:1,id:79,id2:54,name:C.duo.name,type:C.duo.type,hp:C.duo.hp,fl:C.duo.flavour};
+const TC={Grass:'#8bd450',Fire:'#ff9d55',Water:'#6aa5ff',Electric:'#ffd93d',Normal:'#d6d6a8',Psychic:'#ff8fb0',Ghost:'#a58bd0',Ground:'#e0c068',Dragon:'#8f7bff',Fairy:'#ffb5e8'},RAR={common:1,uncommon:2,rare:3,ultra:4};
+let torn,cards,ci,flipped;
+function resetPack(){torn=0;$('#pack').classList.remove('torn');$('#packv').style.display='flex';$('#cardv').style.display='none'}
+init.mart=resetPack;
+function roll(){let r=Math.random()*100,k='common',s=0;for(let x in C.odds){s+=C.odds[x];if(r<s){k=x;break}}return{...PL[Math.random()*PL.length|0],r:k}}
+function gen(){S.packs++;let n=S.packs,a=[roll(),roll(),roll(),roll(),roll()];
+ if(n==1||Math.random()<C.bulbaChance)a[4]={...(PL.find(c=>c.id==1)||PL[0]),r:'rare'};
+ if(n==C.duoPack||Math.random()<C.duoChance)a[2]={...DUO,r:'ultra'};
+ a.forEach(c=>{let k=c.duo?'duo':c.id;S.own[k]=(S.own[k]||0)+1});save();return a}
+function cardEl(c){let e=el('div','card'+(c.r=='rare'||c.r=='ultra'?' holo':'')+' r-'+c.r);e.style.background=TC[c.type]||'#bbb';
+ e.innerHTML='<div class=ch><b>'+esc(c.name)+'</b><span>HP'+c.hp+'</span></div><div class=ca></div><div class=ty>'+esc(c.type)+'</div><div class=cl>'+esc(c.fl)+'</div><div class=cs>'+'★'.repeat(RAR[c.r])+'</div>';
+ let a=e.querySelector('.ca');a.append(spr(c.id,c.name));if(c.id2)a.append(spr(c.id2,'Psyduck'));return e}
+function tear(){if(torn)return;torn=1;$('#pack').classList.add('torn');beep(300,.15,0,'sawtooth');beep(500,.15,.08,'sawtooth');tm(()=>{cards=gen();ci=0;$('#packv').style.display='none';$('#cardv').style.display='flex';showCard()},700)}
+function showCard(){let c=cards[ci],w=el('div','flip','<div class=in><div class=bk>?</div></div>');w.firstChild.append(cardEl(c));flipped=0;$('#cstage').innerHTML='';$('#cstage').append(w);$('#cc').textContent=(ci+1)+"/5";$('#chint').textContent="TAP CARD TO FLIP";$('#aft').style.display='none';
+ w.onclick=()=>{if(!flipped){flipped=1;w.classList.add('f');let r=RAR[c.r];[0,1,2,3].slice(0,r).forEach((x,i)=>beep(500+i*200+r*60,.15,i*.1,'triangle'));
+  if(ci<4)$('#chint').textContent="TAP FOR NEXT CARD";else{$('#chint').textContent="";$('#aft').style.display='flex'}}else if(ci<4){ci++;showCard()}}}
+function openBinder(){let b=$('#binder'),all=[...PL,DUO],n=0,gr=el('div','bg'),x=el('button','btn');b.innerHTML='';
+ all.forEach(c=>{let o=S.own[c.duo?'duo':c.id],t=el('div','bt');if(o)n++;t.style.background=o?(TC[c.type]||'#bbb'):'#888';if(o){t.append(spr(c.id,c.name));t.append(el('small','',esc(c.name)+' x'+o))}else t.textContent='?';gr.append(t)});
+ x.textContent='CLOSE';x.onclick=()=>$('#back').click();b.append(el('div','','BINDER '+n+'/'+all.length),gr,x);b.style.display='flex';ov=b}
+/* cake */
+let L,N,relit,cl;const ccv=$('#kcv'),cx=i=>N>1?48+i*64/(N-1):80;
+function draw(){let c=ccv.getContext('2d'),f=Date.now()>>8&1;c.clearRect(0,0,160,110);
+ [[12,94,136,6,'#bbb'],[24,68,112,26,'#f78fb3'],[24,68,112,5,'#fff'],[44,46,72,22,'#ffd166'],[44,46,72,4,'#fff']].forEach(r=>{c.fillStyle=r[4];c.fillRect(r[0],r[1],r[2],r[3])});
+ for(let i=0;i<N;i++){let x=cx(i);c.fillStyle=i%2?'#4dabf7':'#ff6b6b';c.fillRect(x-2,32,4,14);if(L[i]){c.fillStyle='#ffb703';c.fillRect(x-2,24-f,4,8+f);c.fillStyle='#fff';c.fillRect(x-1,28,2,3)}}}
+function stopCake(){if(stream){stream.getTracks().forEach(t=>t.stop())}stream=null;try{mctx&&mctx.close()}catch(e){}mctx=null}
+async function mic(){try{let s=await navigator.mediaDevices.getUserMedia({audio:true});stream=s;let x=new(window.AudioContext||window.webkitAudioContext)(),an=x.createAnalyser();an.fftSize=256;x.createMediaStreamSource(s).connect(an);mctx=x;let d=new Uint8Array(an.fftSize),last=0;$('#kh').textContent=C.micTry;
+ (function lp(){if(!stream)return;an.getByteTimeDomainData(d);let m=0;for(let v of d)m=Math.max(m,Math.abs(v-128));if(m>35&&Date.now()-last>600){last=Date.now();blow()}requestAnimationFrame(lp)})()}catch(e){$('#kh').textContent=C.micFail}}
+function blow(i){let lit=L.map((v,j)=>v?j:-1).filter(j=>j>=0);if(!lit.length)return;if(i==null)i=lit[Math.random()*lit.length|0];L[i]=0;beep(400,.1,0,'sawtooth',.05);draw();if(L.some(v=>v))return;
+ if(!relit){relit=1;tw($('#kd'),C.relightMsg);tm(()=>{L[N-1]=1;draw()},1500)}else win()}
+function jingle(){let t=0;"262:.75,262:.25,294:1,262:1,349:1,330:2,262:.75,262:.25,294:1,262:1,392:1,349:2,262:.75,262:.25,523:1,440:1,349:1,330:1,294:2,466:.75,466:.25,440:1,349:1,392:1,349:2".split(',').forEach(s=>{let [f,b]=s.split(':');b*=.35;beep(+f,b*.9,t,'square',.1);t+=b})}
+function win(){let s=$('#cake');for(let i=0;i<70;i++){let d=el('div','cft');d.style.cssText='left:'+Math.random()*100+'%;background:hsl('+Math.random()*360+',90%,60%);animation-duration:'+(2+Math.random()*3)+'s;animation-delay:'+Math.random()*1.5+'s';s.append(d);tm(()=>{d.remove()},6500)}jingle();tw($('#kd'),C.wish)}
+init.cake=()=>{let d=$('#kd'),lock=C.lockCake&&Date.now()<new Date(C.birthday+"T00:00:00");$('#kb').style.display=ccv.style.display=lock?'none':'';$('#kh').textContent='';
+ if(lock){tw(d,C.lockMsg);return}N=C.candles;L=Array(N).fill(1);relit=0;tw(d,C.cakeIntro);draw();cl=setInterval(draw,250);T.push(cl);mic()};
+ccv.onclick=e=>{let r=ccv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*160,b=-1,bd=99;for(let i=0;i<N;i++)if(L[i]&&Math.abs(cx(i)-x)<bd){bd=Math.abs(cx(i)-x);b=i}if(b>=0&&bd<14)blow(b)};
+$('#kb').onclick=()=>blow();
+/* psyduck gag */
+function walk(){setTimeout(()=>{let w=$('#psy');w.style.transition='none';w.style.left='-60px';w.style.display='block';void w.offsetWidth;w.style.transition='left 7s linear';w.style.left='100%';setTimeout(()=>{w.style.display='none'},7200);walk()},20000+Math.random()*20000)}
+$('#psy').onclick=()=>{let g=$('#game');g.classList.add('shake');$('#psyb').textContent=C.psyText;beep(500,.1,0,'square');beep(300,.2,.1,'square');setTimeout(()=>{g.classList.remove('shake');$('#psyb').textContent=''},1500)};
+/* boot */
+$$('.dlg').forEach(d=>d.innerHTML='<span class="tx"></span><i class="arrow">▼</i>');
+$('#tl').textContent=C.title;$('#tspr').append(spr(1,'Bulbasaur','b'));
+$('#tspr').onclick=bulbaTap;$('#tstart').onclick=tbtn;
+$('#tsec').onclick=()=>{let d=$('#tsec');if(tph!=3)return;if(!d._f)fin(d);else go()};
+if(C.mailCry)$('#cry').prepend(spr(C.mailCry.id,C.mailCry.name));
+try{document.fonts.ready.then(()=>{if(cur=='title'&&tph<3)tplace(1)})}catch(e){}
+$('#hs').innerHTML='<div class="a wall"></div><div class="a floor"></div><div class="a pcb">PC</div><div class="a mch"><i></i><i></i><i></i></div><div class="a ch"></div><div class="a ctr"></div><div class="a hsl"></div>';
+$('#hs .ch').append(spr(113,'Chansey'));$('#hs .hsl').append(spr(79,'Slowpoke'));
+MENU.forEach((m,i)=>{let b=el('button','btn');b.textContent=m[0];b.onclick=()=>pick(i);$('#hm').append(b)});setSel(0);
+$('#hl').innerHTML='<div class="bub" id="hbub"></div><div class="row"></div><div class="hm" id="hmach">'+'<span class="ball"><i></i></span>'.repeat(6)+'</div>';
+$('#hl .row').append(spr(79,'Slowpoke'),spr(54,'Psyduck'));
+$('#qs').innerHTML='<div class="a pn"><b>'+esc(C.opName)+'</b> Lv19<div class="hpb"><i id="qhp"></i></div></div><div class="a qe"></div><div class="a qp"></div>';
+$('#qs .qe').append(spr(54,'Psyduck'));$('#qs .qp').append(spr(79,'Slowpoke'));
+$('#psy').append(spr(54,'Psyduck'));
+$('#ptag').textContent=C.priceTag;$('#phint').textContent="SWIPE ACROSS THE TOP (or tap) TO TEAR!";
+let P=$('#pack'),x0,y0,dn;P.insertAdjacentHTML('beforeend','<div class="flap"></div><b>'+esc(C.packName)+'</b>');P.append(spr(1,'Bulbasaur'));
+P.onpointerdown=e=>{dn=1;x0=e.clientX;y0=e.clientY;try{P.setPointerCapture(e.pointerId)}catch(_){}};
+P.onpointermove=e=>{if(dn&&Math.hypot(e.clientX-x0,e.clientY-y0)>30){dn=0;tear()}};
+P.onpointerup=()=>{if(dn){dn=0;tear()}};
+$('#bbtn').onclick=openBinder;
+let ab=el('button','btn');ab.textContent='OPEN ANOTHER';ab.onclick=resetPack;let bb=el('button','btn');bb.textContent='BINDER';bb.onclick=openBinder;$('#aft').append(ab,bb);
+$('#lt').textContent=C.loadText;show('title');
+setTimeout(()=>{$('#lbar').style.width='99%'},50);
+let lp=0,li=setInterval(()=>{lp=Math.min(99,lp+9);$('#lp').textContent=lp+'%'},100);
+setTimeout(()=>{clearInterval(li);$('#lbar').style.width='100%';$('#lp').textContent='100%';$('#load').style.display='none';tplace(1);walk()},2950);
+</script></body></html>
